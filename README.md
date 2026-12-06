@@ -41,7 +41,7 @@ npm run preview   # Preview built SPA on http://localhost:4175/agentic-transacti
 - `/api/agentic-transaction/exchange`
 - `/api/agentic-transaction/execute`
 - `/api/agentic-transaction/approve`
-- `/api/state`
+- `/api/agentic-transaction/state`
 
 ## Environment Variables
 

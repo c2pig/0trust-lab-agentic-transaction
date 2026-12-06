@@ -8,3 +8,5 @@ infra
 tests
 *.md
 .env*
+
+.npmrc

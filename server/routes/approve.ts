@@ -14,7 +14,7 @@ import type {
   ServiceNowAuditEvent,
   SysAuditEntry,
   TelemetryLogEntry
-} from '../../../src/types';
+} from '../../src/types';
 
 type ApproveAction = 'bedrock_advisory' | 'hitl_callback';
 
