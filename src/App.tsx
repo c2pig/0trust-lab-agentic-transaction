@@ -1,6 +1,6 @@
 import { clearPlaygroundState } from './engine/simulationEngine';
 import { AgenticTransactionPage } from './pages/AgenticTransactionPage';
-import { LabLeaseGuard } from './shell';
+import { LabLeaseGuard } from '@c2pig/lab-shell';
 
 export default function App() {
   const handleBackHome = () => {

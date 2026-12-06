@@ -1,11 +1,11 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
-import { MemoryKvAdapter } from '../server/kvAdapter';
-import { onRequestGet as stateGet, onRequestPost as statePost } from '../functions/api/agentic-transaction/state';
-import { onRequestPost as exchangePost } from '../functions/api/agentic-transaction/exchange';
-import { onRequestPost as executePost } from '../functions/api/agentic-transaction/execute';
-import { onRequestPost as approvePost } from '../functions/api/agentic-transaction/approve';
-import type { AgenticTransactionEnv } from '../functions/api/agentic-transaction/_shared';
+import { MemoryKvAdapter } from '@c2pig/lab-runtime';
+import { onRequestGet as stateGet, onRequestPost as statePost } from '../server/routes/state';
+import { onRequestPost as exchangePost } from '../server/routes/exchange';
+import { onRequestPost as executePost } from '../server/routes/execute';
+import { onRequestPost as approvePost } from '../server/routes/approve';
+import type { AgenticTransactionEnv } from '../server/routes/_shared';
 
 function makeEnv(kv = new MemoryKvAdapter({ labSlug: 'agentic-transaction' })): AgenticTransactionEnv {
   return {

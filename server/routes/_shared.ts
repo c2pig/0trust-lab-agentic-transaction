@@ -1,4 +1,4 @@
-import { CANONICAL_SEED_ERP_RECORDS, MCP_POLICY_CONTRACTS } from '../../../src/contracts/ecosystemContracts';
+import { CANONICAL_SEED_ERP_RECORDS, MCP_POLICY_CONTRACTS } from '../../src/contracts/ecosystemContracts';
 import type {
   AgentPersona,
   ErpExceptionRecord,
@@ -8,7 +8,7 @@ import type {
   SysAuditEntry,
   TelemetryLogEntry,
   TokenExchangeBundle
-} from '../../../src/types';
+} from '../../src/types';
 
 export interface KVNamespace {
   get(key: string): Promise<string | null>;

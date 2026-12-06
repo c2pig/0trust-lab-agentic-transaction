@@ -1,22 +1,21 @@
 import {
   AGENTIC_SESSION_TTL_SECONDS,
-  AGENTIC_STEP1_TTL_SECONDS,
   type AgenticTransactionEnv,
-  buildStage1ExchangeResult,
+  buildStage2ExecuteResult,
   checkAndIncrementDailyCap,
   jsonResponse,
   loadAgenticSession,
   saveAgenticSession
 } from './_shared';
-import type { AgentPersona } from '../../../src/types';
+import type { AgentPersona } from '../../src/types';
 
-type AttackMode = 'NONE' | 'RAW_JWT_FORWARD' | 'ID_JAG_WRONG_AUD' | 'SPOOF_GCP_SA';
+type McpScenario = 'COMPLIANT_AUDIT' | 'RBAC_VIOLATION' | 'DLP_SECRET_LEAK' | 'LOW_VALUE_AUTO';
 
-const VALID_ATTACK_MODES = new Set<AttackMode>([
-  'NONE',
-  'RAW_JWT_FORWARD',
-  'ID_JAG_WRONG_AUD',
-  'SPOOF_GCP_SA'
+const VALID_SCENARIOS = new Set<McpScenario>([
+  'COMPLIANT_AUDIT',
+  'RBAC_VIOLATION',
+  'DLP_SECRET_LEAK',
+  'LOW_VALUE_AUTO'
 ]);
 
 const VALID_PERSONAS = new Set<AgentPersona>(['erp-operator', 'support-agent']);
@@ -29,7 +28,7 @@ export async function onRequestPost(context: {
     sessionId?: string;
     persona?: AgentPersona;
     order_id?: string;
-    attack_mode?: AttackMode;
+    scenario?: McpScenario;
   } = {};
 
   try {
@@ -50,40 +49,46 @@ export async function onRequestPost(context: {
   const persona: AgentPersona =
     body.persona && VALID_PERSONAS.has(body.persona) ? body.persona : session.persona;
 
-  const attackMode: AttackMode =
-    body.attack_mode && VALID_ATTACK_MODES.has(body.attack_mode) ? body.attack_mode : 'NONE';
+  const scenario: McpScenario =
+    body.scenario && VALID_SCENARIOS.has(body.scenario) ? body.scenario : 'COMPLIANT_AUDIT';
 
-  const selectedOrderId =
+  const orderId =
     typeof body.order_id === 'string' && body.order_id.trim()
       ? body.order_id.trim()
-      : session.selected_order_id;
+      : scenario === 'LOW_VALUE_AUTO'
+        ? 'ORD-1049'
+        : session.selected_order_id;
 
   const capInfo = await checkAndIncrementDailyCap(context.env);
-  const { bundle, telemetryEntry, httpStatus } = buildStage1ExchangeResult(
+  const { mcpResult, telemetryEntry, httpStatus } = buildStage2ExecuteResult(
     session,
     persona,
-    attackMode
+    orderId,
+    scenario
   );
 
   const updatedSession = {
     ...session,
     persona,
-    selected_order_id: selectedOrderId,
-    token_bundle: bundle
+    selected_order_id: orderId,
+    mcp_result: mcpResult
   };
 
   const storage = await saveAgenticSession(context.env, sessionId, updatedSession);
 
   return jsonResponse(
     {
-      status: bundle.status,
+      status: mcpResult.overall_decision,
       http_status: httpStatus,
-      expires_in: AGENTIC_STEP1_TTL_SECONDS,
-      stripped_at_frontdoor: bundle.inbound_auth0_jwt.stripped_at_frontdoor,
-      attack_mode: attackMode,
-      error_code: bundle.error_code,
-      error_detail: bundle.error_detail,
-      token_bundle: bundle,
+      scenario,
+      order_id: orderId,
+      persona,
+      rbac_status: mcpResult.rbac_status,
+      dlp_status: mcpResult.dlp_status,
+      dlp_matched_rule: mcpResult.dlp_matched_rule,
+      hitl_status: mcpResult.hitl_status,
+      hitl_ticket_id: mcpResult.hitl_ticket_id,
+      mcp_result: mcpResult,
       telemetry_entry: telemetryEntry,
       session_id: sessionId,
       storage,

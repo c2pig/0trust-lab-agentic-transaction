@@ -1,16 +1,19 @@
 import type { Hono } from 'hono';
-import type { AgenticTransactionEnv } from '../functions/api/agentic-transaction/_shared';
-import { onRequestPost as approvePost } from '../functions/api/agentic-transaction/approve';
-import { onRequestPost as exchangePost } from '../functions/api/agentic-transaction/exchange';
-import { onRequestPost as executePost } from '../functions/api/agentic-transaction/execute';
+import {
+  createBaseLabApp,
+  type BaseCloudRunEnv,
+  type KVNamespace
+} from '@c2pig/lab-runtime';
+import type { AgenticTransactionEnv } from './routes/_shared';
+import { onRequestPost as approvePost } from './routes/approve';
+import { onRequestPost as exchangePost } from './routes/exchange';
+import { onRequestPost as executePost } from './routes/execute';
 import {
   onRequestGet as stateGet,
   onRequestPost as statePost
-} from '../functions/api/agentic-transaction/state';
-import type { KVNamespace } from './kvAdapter';
-import { createBaseLabApp, type BaseCloudRunEnv } from './runtime';
+} from './routes/state';
 
-export { verifyRouterSecret } from './runtime';
+export { verifyRouterSecret } from '@c2pig/lab-runtime';
 
 export interface CloudRunEnv extends AgenticTransactionEnv, BaseCloudRunEnv {}
 

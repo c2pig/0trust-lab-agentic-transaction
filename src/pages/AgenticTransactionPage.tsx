@@ -21,11 +21,13 @@ import {
   getGlobalStatusLabel,
   getPendingApprovals
 } from '../engine/agenticSelectors';
-import { RoleSeatItem, RoleSwitcherBar } from '../components/RoleSwitcherBar';
 import {
-  XRayDecodedProofSection,
+  type RoleSeatItem,
+  RoleSwitcherBar,
+  useVerifiedUser,
+  type XRayDecodedProofSection,
   XRayTelemetryDrawer
-} from '../components/XRayTelemetryDrawer';
+} from '@c2pig/lab-shell';
 
 export interface AgenticTransactionPageProps {
   onBackHome: () => void;
@@ -90,27 +92,7 @@ export function AgenticTransactionPage({
   const [justifications, setJustifications] = useState<Record<string, string>>({});
   const [activityRows, setActivityRows] = useState<AgentActivityRow[]>([]);
   const [spans, setSpans] = useState<ObservabilitySpan[]>([]);
-  const [campusUserName, setCampusUserName] = useState<string | null>(null);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch('/api/campus/me', { credentials: 'include', cache: 'no-store' })
-      .then(async (res) => {
-        if (!res.ok) return null;
-        return (await res.json()) as { authenticated?: boolean; name?: string | null };
-      })
-      .then((data) => {
-        if (!cancelled && data?.authenticated && typeof data.name === 'string' && data.name.trim()) {
-          setCampusUserName(data.name.trim());
-        }
-      })
-      .catch(() => {
-        // Fail gracefully to null when running locally or unauthenticated
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, []);
+  const { name: campusUserName } = useVerifiedUser({ fallbackEndpoint: null });
 
   const tourLaunchedRef = useRef<boolean>(false);
 

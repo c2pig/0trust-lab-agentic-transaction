@@ -33,7 +33,7 @@
     "/api/agentic-transaction/exchange",
     "/api/agentic-transaction/execute",
     "/api/agentic-transaction/approve",
-    "/api/state"
+    "/api/agentic-transaction/state"
   ],
   "kvPrefixes": ["lab2:agentic:", "lab2:cap:", "playground:v1:"],
   "infraDependencies": [
