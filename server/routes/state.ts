@@ -74,15 +74,20 @@ export async function onRequestPost(context: { request: Request; env: Env }): Pr
     return jsonResponse({ storage: 'client-fallback', saved: false });
   }
 
+  const rawText = await context.request.text();
+  if (new TextEncoder().encode(rawText).length > 256 * 1024) {
+    return jsonResponse({ error: 'Payload exceeds 256KB limit' }, 413);
+  }
+
   let payload: unknown;
   try {
-    payload = await context.request.json();
+    payload = JSON.parse(rawText);
   } catch {
     return jsonResponse({ error: 'Invalid JSON payload' }, 400);
   }
 
   const serialized = JSON.stringify(payload);
-  if (serialized.length > 256 * 1024) {
+  if (new TextEncoder().encode(serialized).length > 256 * 1024) {
     return jsonResponse({ error: 'Payload exceeds 256KB limit' }, 413);
   }
 
